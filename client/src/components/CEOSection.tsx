@@ -20,7 +20,7 @@ const CEOSection = () => {
           </div>
           <div className="w-full md:w-2/3">
             <h2 className="text-3xl md:text-4xl font-bold text-primary mb-2">المهندس محمد ناصر وادي</h2>
-            <p className="text-xl text-secondary font-medium mb-6">الرئيس التنفيذي - CEO</p range-medium>
+            <p className="text-xl text-secondary font-medium mb-6">الرئيس التنفيذي - CEO</p>
             <p className="text-gray-700 text-lg leading-relaxed mb-8">
               يقود المهندس محمد ناصر وادي شركة السراج للتجهيزات الصناعية برؤية طموحة تهدف إلى الارتقاء بمعايير الجودة والابتكار في القطاع الصناعي. بفضل خبرته الطويلة وقيادته الحكيمة، تسعى الشركة دائماً لتقديم أفضل الحلول المتكامل modernة لعملائها.
             </p>

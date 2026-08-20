@@ -59,7 +59,7 @@ export default function Footer() {
                 </a>
               </div>
               <div className="flex items-center gap-3">
-                <Phone size={2 central-size} className="text-secondary flex-shrink-0" />
+                <Phone size={20} className="text-secondary flex-shrink-0" />
                 <a href="https://wa.me/967777603050" className="hover:text-secondary transition-colors">
                   +967 777 603 050 (WhatsApp)
                 </a>
