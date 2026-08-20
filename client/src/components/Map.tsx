@@ -76,7 +76,7 @@
 
 /// <reference types="@types/google.maps" />
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePersistFn } from "@/hooks/usePersistFn";
 import { cn } from "@/lib/utils";
 
@@ -92,21 +92,45 @@ const FORGE_BASE_URL =
   "https://forge.butterfly-effect.dev";
 const MAPS_PROXY_URL = `${FORGE_BASE_URL}/v1/maps/proxy`;
 
-function loadMapScript() {
-  return new Promise(resolve => {
+let mapsScriptPromise: Promise<void> | null = null;
+
+function loadMapScript(): Promise<void> {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("Google Maps requires a browser environment"));
+  }
+  if (window.google?.maps) return Promise.resolve();
+  if (mapsScriptPromise) return mapsScriptPromise;
+  if (!API_KEY) {
+    return Promise.reject(new Error("Google Maps API key is not configured"));
+  }
+
+  mapsScriptPromise = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = `${MAPS_PROXY_URL}/maps/api/js?key=${API_KEY}&v=weekly&libraries=marker,places,geocoding,geometry`;
+    const timeout = window.setTimeout(() => {
+      script.remove();
+      reject(new Error("Google Maps script timed out"));
+    }, 10000);
+    script.src = `${MAPS_PROXY_URL}/maps/api/js?key=${encodeURIComponent(API_KEY)}&v=weekly&libraries=marker,places,geocoding,geometry`;
     script.async = true;
     script.crossOrigin = "anonymous";
     script.onload = () => {
-      resolve(null);
-      script.remove(); // Clean up immediately
+      window.clearTimeout(timeout);
+      script.remove();
+      if (window.google?.maps) resolve();
+      else reject(new Error("Google Maps loaded without a usable API"));
     };
     script.onerror = () => {
-      console.error("Failed to load Google Maps script");
+      window.clearTimeout(timeout);
+      script.remove();
+      reject(new Error("Failed to load Google Maps script"));
     };
     document.head.appendChild(script);
+  }).catch((error) => {
+    mapsScriptPromise = null;
+    throw error;
   });
+
+  return mapsScriptPromise!;
 }
 
 interface MapViewProps {
@@ -124,12 +148,13 @@ export function MapView({
 }: MapViewProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<google.maps.Map | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const init = usePersistFn(async () => {
     await loadMapScript();
-    if (!mapContainer.current) {
-      console.error("Map container not found");
-      return;
+    if (!mapContainer.current || !window.google?.maps) {
+      throw new Error("Map container or Google Maps API is unavailable");
     }
     map.current = new window.google.maps.Map(mapContainer.current, {
       zoom: initialZoom,
@@ -140,16 +165,41 @@ export function MapView({
       streetViewControl: true,
       mapId: "DEMO_MAP_ID",
     });
-    if (onMapReady) {
-      onMapReady(map.current);
-    }
+    onMapReady?.(map.current);
   });
 
   useEffect(() => {
-    init();
+    let active = true;
+    setIsLoading(true);
+    setLoadError(null);
+    init()
+      .catch((error: unknown) => {
+        console.error("Map initialization failed:", error);
+        if (active) {
+          setLoadError("تعذر تحميل الخريطة حالياً. تحقق من إعدادات الخرائط أو أعد المحاولة لاحقاً.");
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+      map.current = null;
+    };
   }, [init]);
 
   return (
-    <div ref={mapContainer} className={cn("w-full h-[500px]", className)} />
+    <div className={cn("relative w-full h-[500px]", className)}>
+      <div ref={mapContainer} className="w-full h-full" aria-label="خريطة الموقع" />
+      {(isLoading || loadError) && (
+        <div
+          className="absolute inset-0 flex items-center justify-center bg-muted/80 p-4 text-center"
+          role={loadError ? "alert" : "status"}
+          aria-live="polite"
+        >
+          <span>{loadError || "جارٍ تحميل الخريطة…"}</span>
+        </div>
+      )}
+    </div>
   );
 }
