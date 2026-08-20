@@ -150,6 +150,7 @@ export function MapView({
   const map = useRef<google.maps.Map | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const init = usePersistFn(async () => {
     await loadMapScript();
@@ -186,18 +187,27 @@ export function MapView({
       active = false;
       map.current = null;
     };
-  }, [init]);
+  }, [init, retryCount]);
 
   return (
     <div className={cn("relative w-full h-[500px]", className)}>
       <div ref={mapContainer} className="w-full h-full" aria-label="خريطة الموقع" />
       {(isLoading || loadError) && (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-muted/80 p-4 text-center"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted/80 p-4 text-center"
           role={loadError ? "alert" : "status"}
           aria-live="polite"
         >
           <span>{loadError || "جارٍ تحميل الخريطة…"}</span>
+          {loadError && (
+            <button
+              type="button"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setRetryCount((count) => count + 1)}
+            >
+              إعادة المحاولة
+            </button>
+          )}
         </div>
       )}
     </div>
