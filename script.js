@@ -257,40 +257,42 @@ function renderTools() {
 function createToolCard(tool) {
     const description = tool.description[currentLanguage];
     const features = tool.features[currentLanguage];
+    const githubUrl = SecurityUtils.safeHttpUrl(tool.github) || '#';
+    const websiteUrl = SecurityUtils.safeHttpUrl(tool.website) || '#';
     
     return `
-        <div class="tool-card" data-category="${tool.category}">
+        <div class="tool-card" data-category="${SecurityUtils.escapeHtml(tool.category)}">
             <div class="tool-header">
                 <div class="tool-icon">
-                    <i class="${tool.icon}"></i>
+                    <i class="${SecurityUtils.escapeHtml(tool.icon)}"></i>
                 </div>
                 <div class="tool-title">
-                    <h3>${tool.name}</h3>
-                    <span class="tool-category" data-ar="${getCategoryName(tool.category, 'ar')}" data-en="${getCategoryName(tool.category, 'en')}">
-                        ${getCategoryName(tool.category, currentLanguage)}
+                    <h3>${SecurityUtils.escapeHtml(tool.name)}</h3>
+                    <span class="tool-category" data-ar="${SecurityUtils.escapeHtml(getCategoryName(tool.category, 'ar'))}" data-en="${SecurityUtils.escapeHtml(getCategoryName(tool.category, 'en'))}">
+                        ${SecurityUtils.escapeHtml(getCategoryName(tool.category, currentLanguage))}
                     </span>
                 </div>
             </div>
             
-            <p class="tool-description">${description}</p>
+            <p class="tool-description">${SecurityUtils.escapeHtml(description)}</p>
             
             <div class="tool-features">
                 <h4 data-ar="الميزات الرئيسية" data-en="Key Features">
                     ${currentLanguage === 'ar' ? 'الميزات الرئيسية' : 'Key Features'}
                 </h4>
                 <div class="feature-tags">
-                    ${features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+                    ${features.map(feature => `<span class="feature-tag">${SecurityUtils.escapeHtml(feature)}</span>`).join('')}
                 </div>
             </div>
             
             <div class="tool-links">
-                <a href="${tool.github}" target="_blank" rel="noopener noreferrer" class="tool-link primary">
+                <a href="${SecurityUtils.escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer" class="tool-link primary">
                     <i class="fab fa-github"></i>
                     <span data-ar="كود المصدر" data-en="Source Code">
                         ${currentLanguage === 'ar' ? 'كود المصدر' : 'Source Code'}
                     </span>
                 </a>
-                <a href="${tool.website}" target="_blank" rel="noopener noreferrer" class="tool-link secondary">
+                <a href="${SecurityUtils.escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer" class="tool-link secondary">
                     <i class="fas fa-external-link-alt"></i>
                     <span data-ar="الموقع الرسمي" data-en="Website">
                         ${currentLanguage === 'ar' ? 'الموقع الرسمي' : 'Website'}
